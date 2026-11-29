@@ -31,3 +31,6 @@ Lokal: `mvn clean package` (Java 25).
 - Pack v5: neue Sense-Texturen (normal + verzaubert mit Leuchtschicht), 16 Schockwellen-Frames, GUI nur mit 9+1 Feldern.
 - Sense = echte Mace (Smash-Schaden, Wind Burst, Density, Breach nativ) mit Schwert-Schaden/-Tempo (config sense.attack-*).
 - Gesperrte Items werden aus Inventaren, Enderkisten und Kisten entfernt (config remove-locked-items).
+- Altar und Scythe sind normale ACI-Items (ids `altar`, `scythe`): in /aci bearbeiten wie die Kristalle
+  (Name, Textur, Lore, Effekte, Rezepte, Base item, Attribute, Get item). Rezepte vom Item `altar` gelten in der Werkbank,
+  alle anderen ACI-Rezepte am Altar.

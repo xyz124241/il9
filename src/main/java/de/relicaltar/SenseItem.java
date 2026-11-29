@@ -18,7 +18,26 @@ final class SenseItem {
         this.idKey = NamespacedKey.fromString("relicaltar:sense");
     }
 
+    /** The scythe is the ACI item "scythe" (name, lore, base item, attributes ... editable in /aci). */
     ItemStack create() {
+        de.aci.CustomItem ci = plugin.host().items() == null ? null : plugin.host().items().get("scythe");
+        if (ci != null) return plugin.host().items().create(ci, 1);
+        return createLegacy();
+    }
+
+    /** Adds the markers that make the item the scythe (called while ACI builds it). */
+    void decorate(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().set(idKey, PersistentDataType.BYTE, (byte) 1);
+        int dur = plugin.getConfig().getInt("sense.durability", 500);
+        if (dur > 0 && meta instanceof Damageable dm && !dm.hasMaxDamage()) dm.setMaxDamage(dur);
+        if (!meta.hasItemModel() && plugin.getConfig().getBoolean("sense.use-custom-model", true)) {
+            meta.setItemModel(NamespacedKey.fromString("sensepack:" + plugin.getConfig().getString("sense.model", "sense")));
+        }
+        item.setItemMeta(meta);
+    }
+
+    private ItemStack createLegacy() {
         ItemStack item = new ItemStack(Material.MACE);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(Ui.c("&f&lScythe"));
@@ -40,7 +59,7 @@ final class SenseItem {
     }
 
     boolean isSense(ItemStack stack) {
-        if (stack == null || (stack.getType() != Material.MACE && stack.getType() != Material.NETHERITE_SWORD) || !stack.hasItemMeta()) return false;
+        if (stack == null || stack.getType().isAir() || !stack.hasItemMeta()) return false;
         return stack.getItemMeta().getPersistentDataContainer().has(idKey, PersistentDataType.BYTE);
     }
 }

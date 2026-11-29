@@ -22,20 +22,13 @@ public final class AdminMainMenu extends Menu {
     public AdminMainMenu(AciPlugin plugin, int page) {
         super(plugin);
         this.list = new ArrayList<>(plugin.items().all());
-        this.pages = Math.max(1, (list.size() + 2 + 44) / 45);
+        this.pages = Math.max(1, (list.size() + 44) / 45);
         this.page = Math.min(Math.max(page, 0), pages - 1);
         inv = Bukkit.createInventory(this, 54, Ui.text("&8ACI Admin &7(" + (this.page + 1) + "/" + pages + ")"));
 
         for (int i = 0; i < 45; i++) {
             int idx = this.page * 45 + i;
-            if (idx >= list.size() + 2) break;
-            if (idx >= list.size()) {
-                boolean altar = idx == list.size();
-                ItemStack sp = altar ? plugin.relic().altarItem() : plugin.relic().scytheItem();
-                Ui.addLore(sp, "", "&8ID: " + (altar ? "altar" : "scythe"), "&eClick: &7get item");
-                inv.setItem(i, sp);
-                continue;
-            }
+            if (idx >= list.size()) break;
             CustomItem ci = list.get(idx);
             ItemStack st = plugin.items().create(ci, 1);
             Ui.addLore(st, "", "&8ID: " + ci.id,
@@ -61,11 +54,6 @@ public final class AdminMainMenu extends Menu {
 
         if (slot < 45) {
             int idx = page * 45 + slot;
-            if (idx == list.size() || idx == list.size() + 1) {
-                ItemStack give = idx == list.size() ? plugin.relic().altarItem() : plugin.relic().scytheItem();
-                p.getInventory().addItem(give).values().forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
-                return;
-            }
             if (idx >= list.size()) return;
             CustomItem ci = list.get(idx);
             if (e.getClick() == ClickType.RIGHT || e.getClick() == ClickType.SHIFT_RIGHT) {

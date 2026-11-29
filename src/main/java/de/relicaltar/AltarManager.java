@@ -101,11 +101,31 @@ final class AltarManager {
     // ------------------------------------------------------------ Altar item
 
     Material altarBlock() {
+        if (plugin.host().items() != null) {
+            de.aci.CustomItem ci = plugin.host().items().get("altar");
+            if (ci != null && ci.material.isBlock()) return ci.material;
+        }
         Material m = Material.matchMaterial(plugin.getConfig().getString("altar.block", "CHISELED_RESIN_BRICKS"));
         return m != null && m.isBlock() ? m : Material.CHISELED_RESIN_BRICKS;
     }
 
+    /** The altar is the ACI item "altar" (name, lore, base block ... editable in /aci). */
     ItemStack createAltarItem(int amount) {
+        de.aci.CustomItem ci = plugin.host().items() == null ? null : plugin.host().items().get("altar");
+        if (ci != null) return plugin.host().items().create(ci, Math.max(1, amount));
+        return createAltarItemLegacy(amount);
+    }
+
+    void decorateAltar(ItemStack it) {
+        ItemMeta meta = it.getItemMeta();
+        meta.getPersistentDataContainer().set(altarItemKey, PersistentDataType.BYTE, (byte) 1);
+        if (!meta.hasItemModel() && plugin.getConfig().getBoolean("altar.use-custom-model", true)) {
+            meta.setItemModel(NamespacedKey.fromString("relic:altar"));
+        }
+        it.setItemMeta(meta);
+    }
+
+    private ItemStack createAltarItemLegacy(int amount) {
         ItemStack it = new ItemStack(altarBlock(), Math.max(1, amount));
         ItemMeta meta = it.getItemMeta();
         meta.displayName(Ui.c("&5&lAltar"));
@@ -125,6 +145,11 @@ final class AltarManager {
 
     void registerCraftRecipe() {
         Bukkit.removeRecipe(craftKey);
+        // Recipes made in ACI for the item "altar" are registered by ACI (crafting table) and replace the config recipe.
+        if (plugin.host().items() != null) {
+            de.aci.CustomItem ci = plugin.host().items().get("altar");
+            if (ci != null && !ci.recipes.isEmpty()) return;
+        }
         if (!plugin.getConfig().getBoolean("altar.recipe.enabled", true)) return;
         try {
             ShapedRecipe r = new ShapedRecipe(craftKey, createAltarItem(1));
@@ -287,6 +312,7 @@ final class AltarManager {
         List<Recipe> out = new ArrayList<>(recipes.values());
         if (plugin.host().items() == null) return out;
         for (de.aci.CustomItem ci : plugin.host().items().all()) {
+            if (ci.id.equals("altar")) continue;
             for (int i = 0; i < ci.recipes.size(); i++) {
                 de.aci.CustomRecipe cr = ci.recipes.get(i);
                 if (cr == null || cr.isEmpty()) continue;
@@ -319,7 +345,7 @@ final class AltarManager {
     }
 
     boolean isMythic(String token) {
-        return token != null && (limit(token).mythic || token.equals(Tokens.SENSE));
+        return token != null && (limit(token).mythic || token.equals(Tokens.SENSE) || token.equals("aci:scythe"));
     }
 
     /** Crafts left, -1 = unlimited. */

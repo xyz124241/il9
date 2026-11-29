@@ -176,6 +176,7 @@ public final class ItemManager implements Listener {
         m.getPersistentDataContainer().set(idKey, PersistentDataType.STRING, ci.id);
         m.getPersistentDataContainer().set(identityKey, PersistentDataType.STRING, ci.internalId);
         st.setItemMeta(m);
+        if (plugin.relic() != null) plugin.relic().decorate(st, ci.id);
         return st;
     }
 
@@ -320,7 +321,7 @@ public final class ItemManager implements Listener {
         recipeOrder.clear();
         recipeOrder.addAll(y.getStringList("recipe-order"));
         ConfigurationSection sec = y.getConfigurationSection("items");
-        if (sec == null) return;
+        if (sec == null) { ensureSpecialItems(); return; }
         boolean identityMigration = false;
         for (String id : sec.getKeys(false)) {
             ConfigurationSection s = sec.getConfigurationSection(id);
@@ -387,6 +388,33 @@ public final class ItemManager implements Listener {
         }
         // Persist generated hidden IDs once so they remain stable across server restarts.
         if (identityMigration) save();
+        ensureSpecialItems();
+    }
+
+    /** The altar and the scythe are normal ACI items now (editable like the crystals). */
+    private void ensureSpecialItems() {
+        boolean add = false;
+        if (!items.containsKey("scythe")) {
+            CustomItem sc = new CustomItem("scythe");
+            sc.name = "&f&lScythe";
+            sc.material = Material.MACE;
+            sc.texture = null;
+            sc.attributes.add(new ItemAttribute("attack_damage", 7.0, "ADD_NUMBER", "mainhand"));
+            sc.attributes.add(new ItemAttribute("attack_speed", -2.4, "ADD_NUMBER", "mainhand"));
+            items.put("scythe", sc);
+            add = true;
+        }
+        if (!items.containsKey("altar")) {
+            CustomItem al = new CustomItem("altar");
+            al.name = "&f&lAltar";
+            al.material = Material.CHISELED_RESIN_BRICKS;
+            al.texture = null;
+            al.lore.add("Relics are forged here.");
+            al.lore.add("Place it, then right-click it.");
+            items.put("altar", al);
+            add = true;
+        }
+        if (add) save();
     }
 
     public void save() {
@@ -470,10 +498,11 @@ public final class ItemManager implements Listener {
         for (NamespacedKey k : registered) Bukkit.removeRecipe(k);
         registered.clear();
 
-        // ACI recipes are altar-only (the Relic altar reads them), so no crafting-table registration.
-        if (plugin.getConfig().getBoolean("block-aci-recipes", true)) return;
+        // ACI recipes are altar-only (the altar reads them). Only the altar item itself is crafted in the crafting table.
+        boolean altarOnly = plugin.getConfig().getBoolean("block-aci-recipes", true);
 
         for (CustomItem ci : items.values()) {
+            if (altarOnly && !ci.id.equals("altar")) continue;
             for (int idx = 0; idx < ci.recipes.size(); idx++) {
                 CustomRecipe r = ci.recipes.get(idx);
                 try {

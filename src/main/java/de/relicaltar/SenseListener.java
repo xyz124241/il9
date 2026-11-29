@@ -45,15 +45,18 @@ final class SenseListener implements Listener {
         double fall = p.getFallDistance();
         if (fall <= 1.5 || p.isGliding() || p.isFlying() || p.getAttackCooldown() < 0.85f) return;
 
-        boolean nativeMace = p.getInventory().getItemInMainHand().getType() == Material.MACE;
         double bonus;
-        if (nativeMace) bonus = 0;
-        else if (fall <= 3) bonus = 4 * fall;
+        if (fall <= 3) bonus = 4 * fall;
         else if (fall <= 8) bonus = 12 + 2 * (fall - 3);
         else bonus = 22 + (fall - 8);
         bonus *= plugin.getConfig().getDouble("sense.smash-multiplier", 1.0);
 
-        if (!nativeMace) {
+        // A real mace already adds this bonus itself. Only add it when the hit is clearly too weak
+        // (old scythes, other base items, or a server where the vanilla smash did not apply).
+        double base = 8.0;
+        org.bukkit.attribute.AttributeInstance atk = p.getAttribute(org.bukkit.attribute.Attribute.ATTACK_DAMAGE);
+        if (atk != null) base = atk.getValue();
+        if (e.getDamage() < base + bonus * 0.6) {
             e.setDamage(e.getDamage() + bonus);
             p.setFallDistance(0f);
         }

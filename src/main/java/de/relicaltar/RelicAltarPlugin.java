@@ -63,6 +63,13 @@ public final class RelicAltarPlugin implements Listener {
     AltarManager altars() { return altars; }
 
     // ---- entry points used by the ACI menus / commands ----
+    /** Called by ACI after it built the "scythe" / "altar" item: adds the behaviour markers. */
+    public void decorate(ItemStack st, String aciId) {
+        if (sense == null || altars == null) return;
+        if (aciId.equals("scythe")) sense.decorate(st);
+        else if (aciId.equals("altar")) altars.decorateAltar(st);
+    }
+
     public ItemStack altarItem() { return altars.createAltarItem(1); }
     public ItemStack scytheItem() { return sense.create(); }
     public void openHub(Player p) { new HubMenu(this, p).open(); }
@@ -135,7 +142,8 @@ public final class RelicAltarPlugin implements Listener {
 
     boolean isAciRecipe(Recipe r) {
         return getConfig().getBoolean("block-aci-recipes", true)
-                && r instanceof Keyed k && k.getKey().getNamespace().equals("aci");
+                && r instanceof Keyed k && k.getKey().getNamespace().equals("aci")
+                && !k.getKey().getKey().startsWith("altar_");
     }
 
     private void removeAciRecipes() {
@@ -144,7 +152,7 @@ public final class RelicAltarPlugin implements Listener {
         Iterator<Recipe> it = Bukkit.recipeIterator();
         while (it.hasNext()) {
             Recipe r = it.next();
-            if (r instanceof Keyed k && k.getKey().getNamespace().equals("aci")) keys.add(k.getKey());
+            if (r instanceof Keyed k && k.getKey().getNamespace().equals("aci") && !k.getKey().getKey().startsWith("altar_")) keys.add(k.getKey());
         }
         if (keys.isEmpty()) return;
         for (NamespacedKey key : keys) Bukkit.removeRecipe(key);
