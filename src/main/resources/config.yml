@@ -1,0 +1,65 @@
+# ACI 1.5.0 (ACI + ItemLock + Relic Altar in one plugin) - Minecraft 26.2
+resource-pack:
+  send-on-join: true
+  required: false
+  prompt: "<gradient:#ff70c8:#6ab7ff>Bitte lade das ACI-Resourcepack herunter!</gradient>"
+  # Nach dem GitHub-Release hier den direkten Download-Link des ZIP-Assets eintragen.
+  # Beispiel: https://github.com/OWNER/REPO/releases/latest/download/ACI-Crystals-ResourcePack-26.2-v1.4.2.zip
+  url: ""
+  sha1: ""
+  # Alternativ: eingebauter HTTP-Server. Bei Verwendung des GitHub-Links wird dieser ignoriert.
+  host:
+    enabled: true
+    port: 25708
+    public-address: "neptunsmp.de"
+
+# ---------------------------------------------------------------- Item lock
+# true = locked items are also deleted from inventories, ender chests and opened containers.
+remove-locked-items: true
+# Custom items (ACI, Scythe, Altar) are NEVER locked, even if their base material is.
+protect-custom-items: true
+# Removes every crafting recipe that ACI registers (crafting table, furnace ...) so ACI items
+# can only be made at the altar. Also hides them from the recipe book.
+block-aci-recipes: true
+
+# ---------------------------------------------------------------- Altar
+altar:
+  block: CHISELED_RESIN_BRICKS    # real block; the resource pack draws it as the 3D altar (pack v4)
+  base-display: false             # extra floating model on top of the block (only needed without the block override)
+  use-custom-model: true          # needs the resource pack
+  gui-texture: true               # custom altar GUI background (needs the resource pack)
+  only-aci-ingredients: false     # false = ACI recipes may use any item (also potions). true = only ACI items allowed in the altar editor
+  mythic-delay-seconds: 300       # mythic relics float this long (300 = 5 min) and leak their coordinates
+  normal-delay-seconds: 5         # normal relics just spin this long, then drop
+  break:
+    player-placed-survival: true  # crafted+placed altars can be broken by anyone. Found altars: OP in creative only.
+  messages:
+    mythic-started: "&6&l✦ &5&lMYTHIC &d{item} &7is being forged at &f{x} {y} {z} &7({world}) &8- &7it drops in &f{minutes} min&7!"
+    mythic-dropped: "&6&l✦ &d&lA NEW MYTHIC HAS BEEN CRAFTED &7at &f{x} {y} {z} &7({world}) &8- &d{item}"
+    normal-started: "&8[&5Altar&8] &7Your &f{item} &7will be ready in &f{seconds}s&7."
+  recipe:                         # crafting recipe of the altar block itself (crafting table)
+    enabled: true
+    shape: ["ODO", "ONO", "OOO"]
+    ingredients:
+      O: OBSIDIAN
+      D: DIAMOND_BLOCK
+      N: NETHER_STAR
+  generation:                     # naturally generated altars in new chunks
+    enabled: true
+    chance-per-chunk: 0.004
+    min-distance: 300
+    worlds: [world]
+
+# ---------------------------------------------------------------- Scythe
+sense:
+  use-custom-model: true
+  model: sense                    # "sense" or "sense_flipped" = scythe turned the other way in the hand (then /aci give scythe again)
+  durability: 500                 # like the mace (0 = netherite sword durability)
+  attack-damage: 7.0              # +7 = netherite sword damage (8)
+  attack-speed: -2.4              # -2.4 = sword speed
+  smash-multiplier: 1.5
+  shield-cooldown-ticks: 100
+  smash-knockback: true
+  shockwave-animation: true
+  shockwave-particles: true
+  shockwave-size: 6.0
